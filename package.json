@@ -1,0 +1,17 @@
+{
+  "name": "vistagram-realtime-chat",
+  "version": "1.0.0",
+  "description": "Vistagram — Real-time chat with Sentiment Indicator (Feature 1) and Activity Pulse (Feature 2)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "feature1": "node feature1/server.js"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "dotenv": "^17.4.2",
+    "express": "^4.18.2",
+    "sentiment": "^5.0.2",
+    "socket.io": "^4.7.4"
+  }
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Feature 1 Test — Sentiment Indicator</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/style.css"/>
+</head>
+<body>
+
+<!-- JOIN -->
+<div id="join-screen">
+  <div class="join-box">
+    <h1>🧠 <span>Sentiment</span> Test</h1>
+    <p>Feature 1 — Real-Time Message Sentiment Indicator<br/>Open two browser tabs to test live indicators.</p>
+    <input class="join-input" id="name-input" type="text" placeholder="Enter your name..." maxlength="20"/>
+    <button class="join-btn" onclick="joinChat()">Join →</button>
+  </div>
+</div>
+
+<header>
+  <div class="header-left">
+    <div class="back-btn"><i class="fa-solid fa-chevron-left"></i></div>
+    <div class="header-avatar"><i class="fa-solid fa-user"></i></div>
+    <div class="header-info">
+      <div class="logo">Vistagram</div>
+      <div class="online-badge">Feature 1 — Sentiment</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div title="Audio call"><i class="fa-solid fa-phone"></i></div>
+    <div title="Video call"><i class="fa-solid fa-video"></i></div>
+    <div title="Info"><i class="fa-solid fa-circle-info"></i></div>
+  </div>
+</header>
+
+<div id="chat-messages"></div>
+<div id="typing-indicator"></div>
+<div id="draft-sentiment"></div>
+<div class="chat-input-wrap">
+  <div class="chat-input-container">
+    <div class="chat-icon"><i class="fa-regular fa-face-smile"></i></div>
+    <textarea class="chat-input" id="chat-input" rows="1" placeholder="Message..."></textarea>
+    <button class="send-btn" id="send-btn" style="display:none;" onclick="sendMessage()">Send</button>
+    <div class="chat-icon" id="mic-icon"><i class="fa-solid fa-microphone"></i></div>
+    <div class="chat-icon" id="img-icon"><i class="fa-regular fa-image"></i></div>
+  </div>
+</div>
+
+<script>
+  // ── Socket connection ──────────────────────────────────────────
+  const socket = io();
+  let myUsername = '';
+
+  // ── Join ──────────────────────────────────────────────────────
+  function joinChat() {
+    const name = document.getElementById('name-input').value.trim();
+    if (!name) { alert('Please enter your name!'); return; }
+    myUsername = name;
+    socket.emit('join', name);
+    document.getElementById('join-screen').style.display = 'none';
+  }
+  document.getElementById('name-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') joinChat();
+  });
+
+  // ── Init: load message history ─────────────────────────────────
+  socket.on('init', ({ messages }) => messages.forEach(m => appendMessage(m)));
+  socket.on('user_joined', ({ username, userCount }) => appendSystem(`${username} joined`));
+  socket.on('user_left',   ({ username })            => appendSystem(`${username} left`));
+
+  // ════════════════════════════════════════════════════════════════
+  //  FEATURE 1 — CLIENT-SIDE SENTIMENT LOGIC
+  // ════════════════════════════════════════════════════════════════
+  // We now use the server-side sentiment package for accurate scoring
+  function fetchDraftSentiment(text) {
+    if (text.length === 0) {
+      document.getElementById('draft-sentiment').textContent = '';
+      return;
+    }
+    socket.emit('request_sentiment', { text }, (s) => {
+      const label = s.label.charAt(0).toUpperCase() + s.label.slice(1);
+      document.getElementById('draft-sentiment').textContent = `Your message feels: ${label}`;
+    });
+  }
+
+  // On every keystroke: update YOUR own draft preview + emit to others
+  const chatInput = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-btn');
+  const micIcon = document.getElementById('mic-icon');
+  const imgIcon = document.getElementById('img-icon');
+  
+  chatInput.addEventListener('input', () => {
+    const text = chatInput.value;
+    if (text.trim().length > 0) {
+      sendBtn.style.display = 'block';
+      micIcon.style.display = 'none';
+      imgIcon.style.display = 'none';
+    } else {
+      sendBtn.style.display = 'none';
+      micIcon.style.display = 'block';
+      imgIcon.style.display = 'block';
+    }
+    
+    // 1. Emit to server → server broadcasts to other users
+    socket.emit('typing_sentiment', { text });
+    // 2. Fetch your OWN live sentiment from the server package
+    fetchDraftSentiment(text);
+  });
+  chatInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  // Receive other users' live sentiment while they type
+  socket.on('live_sentiment', ({ username, sentiment, isTyping }) => {
+    const el = document.getElementById('typing-indicator');
+    if (!isTyping || !sentiment) { el.innerHTML = ''; return; }
+    const label = sentiment.label.charAt(0).toUpperCase() + sentiment.label.slice(1);
+    el.innerHTML = `
+      <span class="typing-text">${username} is typing...</span>
+      <span class="live-sentiment-pill ${sentiment.label}">${label}</span>`;
+  });
+  // ════════════════════════════════════════════════════════════════
+
+  function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text || !myUsername) return;
+    socket.emit('send_message', { text });
+    chatInput.value = '';
+    document.getElementById('draft-sentiment').textContent = '';
+    document.getElementById('typing-indicator').innerHTML = '';
+    
+    // reset send button state
+    document.getElementById('send-btn').style.display = 'none';
+    document.getElementById('mic-icon').style.display = 'block';
+    document.getElementById('img-icon').style.display = 'block';
+  }
+
+  socket.on('new_message', msg => appendMessage(msg));
+
+  function appendMessage(msg) {
+    const container = document.getElementById('chat-messages');
+    const isMe = msg.username === myUsername;
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-wrap ' + (isMe ? 'me' : 'other');
+    
+    const avatarHTML = !isMe ? `<div class="msg-avatar">${msg.username[0].toUpperCase()}</div>` : '';
+    
+    wrap.innerHTML = `
+      ${avatarHTML}
+      <div class="msg-content-col">
+        ${!isMe ? `<div class="msg-name">${msg.username}</div>` : ''}
+        <div class="msg-bubble">${esc(msg.text)}</div>
+        <div class="msg-meta">
+          <span class="sentiment-tag ${msg.sentiment.label}">${msg.sentiment.label.charAt(0).toUpperCase() + msg.sentiment.label.slice(1)}</span>
+        </div>
+      </div>
+    `;
+    container.appendChild(wrap);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function appendSystem(text) {
+    const container = document.getElementById('chat-messages');
+    const el = document.createElement('div');
+    el.className = 'system-msg';
+    el.textContent = text;
+    container.appendChild(el);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function esc(t) {
+    return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+</body>
+</html>

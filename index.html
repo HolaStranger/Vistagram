@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vistagram | Inbox </title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/style.css"/>
+  <style>
+    /* CSS Variables */
+    :root {
+      --bg: #000000;
+      --surface: #121212;
+      --hover-bg: #1a1a1a;
+      --border: #262626;
+      --text: #f5f5f5;
+      --muted: #a8a8a8;
+      --primary: #0095f6;
+      --primary-hover: #1877f2;
+      --accent: #ff3040;
+    }
+
+    /* Premium Schedule Page Animations */
+    @keyframes igGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes floatIcon {
+      0% { transform: translateY(0) rotate(-15deg); }
+      50% { transform: translateY(-15px) rotate(-10deg); }
+      100% { transform: translateY(0) rotate(-15deg); }
+    }
+    .premium-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .premium-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: rgba(220, 39, 67, 0.5);
+      box-shadow: 0 20px 40px rgba(220, 39, 67, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .upcoming-badge {
+      background: linear-gradient(45deg, #f09433, #dc2743);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="join-screen">
+  <div class="join-box">
+    <h1>Vistagram<span>|Inbox</span></h1>
+    <p>Sign in to your account</p>
+    <input class="join-input" id="email-input" type="email" placeholder="Phone number, username, or email" />
+    <input class="join-input" id="pw-input" type="password" placeholder="Password" />
+    <button class="join-btn" onclick="login()">Log In</button>
+  </div>
+</div>
+
+<div class="app-layout" id="app-layout" style="display: none;">
+  
+  <!-- PROFILE MODAL -->
+  <div class="profile-modal" id="profile-modal" style="display: none;">
+    <div class="profile-box">
+      <div class="close-profile" onclick="closeProfile()"><i class="fa-solid fa-xmark"></i></div>
+      <div class="profile-avatar-large" id="profile-avatar-large">U</div>
+      <h2 id="profile-username-large">Username</h2>
+      <p class="profile-email" id="profile-email-large">user@example.com</p>
+      <p class="profile-bio" id="profile-bio-large" style="margin-top:-10px; margin-bottom:1.5rem; text-align:center;">Hey there! I am using Vistagram.</p>
+      
+      <!-- Edit Mode (Hidden initially) -->
+      <div id="profile-edit-form" style="display:none; width:100%; margin-bottom:15px;">
+        <input type="text" id="edit-fullname" placeholder="Display Name" style="width:100%; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px; color:var(--text); margin-bottom:10px;" />
+        <textarea id="edit-bio" placeholder="Bio" style="width:100%; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px; color:var(--text); resize:none;" rows="2"></textarea>
+        <button onclick="saveProfile()" style="width:100%; padding:8px; border-radius:8px; background:var(--accent); color:#fff; border:none; font-weight:600; cursor:pointer; margin-top:10px;">Save Changes</button>
+      </div>
+      
+      <div class="profile-stats">
+        <div class="stat">
+          <strong>0</strong>
+          <span>Posts</span>
+        </div>
+        <div class="stat">
+          <strong>120</strong>
+          <span>Followers</span>
+        </div>
+        <div class="stat">
+          <strong>140</strong>
+          <span>Following</span>
+        </div>
+      </div>
+      
+      <button class="edit-profile-btn" id="edit-profile-btn" onclick="toggleEditProfile()">Edit Profile</button>
+      <button class="logout-btn" onclick="logout()">Log Out</button>
+    </div>
+  </div>
+  <!-- LEFTMOST IG NAV -->
+  <nav class="ig-nav">
+    <div class="ig-nav-icon ig-nav-logo"><i class="fa-brands fa-instagram"></i></div>
+    <div class="ig-nav-icon"><i class="fa-solid fa-house"></i></div>
+    <div class="ig-nav-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+    <div class="ig-nav-icon"><i class="fa-regular fa-compass"></i></div>
+    <div class="ig-nav-icon"><i class="fa-solid fa-clapperboard"></i></div>
+    <div class="ig-nav-icon" id="nav-chat" onclick="showChatPage()"><i class="fa-brands fa-facebook-messenger"></i></div>
+    <div class="ig-nav-icon" id="nav-schedule" onclick="showSchedulePage()"><i class="fa-regular fa-calendar"></i></div>
+    <div class="ig-nav-icon"><i class="fa-regular fa-heart"></i></div>
+    <div class="ig-nav-icon"><i class="fa-regular fa-square-plus"></i></div>
+    
+    <div class="ig-nav-bottom">
+      <div class="ig-nav-icon"><i class="fa-solid fa-bars"></i></div>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR (CONTACTS) -->
+  <div class="sidebar" id="main-sidebar">
+    <div class="sidebar-header">
+      <h2 id="my-profile-name" onclick="openProfile(myUsername, window.myEmail)" style="cursor:pointer;">Username <i class="fa-solid fa-chevron-down" style="font-size:0.8rem; margin-left:4px;"></i></h2>
+      <i class="fa-solid fa-pen-to-square"></i>
+    </div>
+    <div class="sidebar-search">
+      <input type="text" placeholder="Search..." />
+    </div>
+    
+    <!-- IG NOTES TRAY -->
+    <div class="sidebar-notes" style="display:flex; overflow-x:auto; gap:15px; padding:10px 20px 15px; border-bottom:1px solid var(--border);">
+      
+      <div style="display:flex; flex-direction:column; align-items:center; position:relative; cursor:pointer;">
+        <div style="position:absolute; top:-12px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:3px 8px; font-size:0.65rem; color:var(--muted); white-space:nowrap; z-index:2;">Note...</div>
+        <div class="contact-avatar" style="width:55px; height:55px; margin-bottom:5px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-weight:400;">+</div>
+        <span style="font-size:0.7rem; color:var(--muted);">Your note</span>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center; position:relative; cursor:pointer;">
+        <div style="position:absolute; top:-12px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:3px 8px; font-size:0.65rem; color:var(--text); white-space:nowrap; z-index:2; box-shadow:0 2px 5px rgba(0,0,0,0.5);">Let's go!! 🏃‍♂️</div>
+        <div class="contact-avatar" style="width:55px; height:55px; margin-bottom:5px; padding:0; overflow:hidden;">
+          <img src="https://picsum.photos/seed/Aqil/150/150" style="width:100%; height:100%; object-fit:cover;">
+        </div>
+        <span style="font-size:0.7rem; color:var(--text);">Aqil</span>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center; position:relative; cursor:pointer;">
+        <div style="position:absolute; top:-12px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:3px 8px; font-size:0.65rem; color:var(--text); white-space:nowrap; z-index:2; box-shadow:0 2px 5px rgba(0,0,0,0.5);">Working 💻</div>
+        <div class="contact-avatar" style="width:55px; height:55px; margin-bottom:5px; padding:0; overflow:hidden;">
+          <img src="https://picsum.photos/seed/Sharmila/150/150" style="width:100%; height:100%; object-fit:cover;">
+        </div>
+        <span style="font-size:0.7rem; color:var(--text);">Sharmila</span>
+      </div>
+      
+      <div style="display:flex; flex-direction:column; align-items:center; position:relative; cursor:pointer;">
+        <div class="contact-avatar" style="width:55px; height:55px; margin-bottom:5px; padding:0; overflow:hidden;">
+          <img src="https://picsum.photos/seed/Luqman/150/150" style="width:100%; height:100%; object-fit:cover;">
+        </div>
+        <span style="font-size:0.7rem; color:var(--text);">Luqman</span>
+      </div>
+
+    </div>
+
+    <div class="sidebar-title" style="display:flex; justify-content:space-between; align-items:center; padding:15px 20px 10px;">
+      <span>Messages</span>
+      <span style="color:var(--muted); font-size:0.85rem; font-weight:500; cursor:pointer;">Requests</span>
+    </div>
+    <div id="users-list" class="users-list">
+      <!-- Users will populate here -->
+    </div>
+  </div>
+
+  <!-- MAIN CHAT AREA -->
+  <div class="chat-area" id="chat-area">
+    
+    <!-- Empty State -->
+    <div class="empty-chat-state" id="empty-chat-state">
+      <div class="empty-icon"><i class="fa-regular fa-paper-plane"></i></div>
+      <h2>Your Messages</h2>
+      <p>Send private photos and messages to a friend or group.</p>
+    </div>
+
+    <!-- Active Chat State -->
+    <div class="active-chat-state" id="active-chat-state" style="display: none;">
+      <header class="chat-header">
+        <div class="chat-header-user">
+          <div class="chat-header-avatar" id="active-avatar">U</div>
+          <div class="chat-header-info">
+            <h3 id="active-name">User</h3>
+            <p id="active-status-header">Active now</p>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button id="btn-timeline" class="btn btn-secondary" style="font-size:0.75rem; padding:4px 10px; margin-right:10px; border:none; border-radius:12px; background:var(--ig-gradient); color:#fff; cursor:pointer; font-weight:600; box-shadow:0 2px 8px rgba(220, 39, 67, 0.4);">📈 Timeline</button>
+          <i class="fa-solid fa-phone"></i>
+          <i class="fa-solid fa-video"></i>
+          <i class="fa-solid fa-circle-info" style="cursor:pointer;" onclick="toggleInfoSidebar()"></i>
+        </div>
+      </header>
+
+      <!-- Enhancement B: Conflict Prevention Alert Banner -->
+      <div id="tension-alert" style="display:none; position:relative; background: #ffebee; color: #c62828; padding: 10px 30px 10px 10px; text-align: center; font-weight: bold; font-size: 0.9em; border-bottom: 1px solid #ef9a9a;">
+        ⚠️ Conversation Tension Rising. Consider taking a short break before replying.
+        <i class="fa-solid fa-xmark" style="position:absolute; right:15px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:1.1em;" onclick="dismissTension()"></i>
+      </div>
+
+      <div id="chat-messages" class="chat-messages"></div>
+      
+      <div class="typing-area">
+        <div id="typing-indicator"></div>
+        <div id="draft-sentiment"></div>
+        <div class="chat-input-container">
+          <div class="chat-icon"><i class="fa-regular fa-face-smile"></i></div>
+          <textarea class="chat-input" id="chat-input" rows="1" placeholder="Message..."></textarea>
+          <button class="send-btn" id="send-btn" style="display:none;" onclick="sendMessage()"><i class="fa-solid fa-paper-plane" style="font-size:1.2rem;"></i></button>
+          <div class="chat-icon" id="mic-icon"><i class="fa-solid fa-microphone"></i></div>
+          <div class="chat-icon" id="img-icon" onclick="document.getElementById('image-upload').click()"><i class="fa-regular fa-image"></i></div>
+          <input type="file" id="image-upload" accept="image/*" style="display:none;" onchange="handleImageUpload(event)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aggressive Message Modal -->
+  <div id="aggressive-modal" style="display:none; position:fixed; top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:var(--surface); padding:20px; border-radius:12px; max-width:400px; width:90%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+      <h3 style="color:#e74c3c; margin-bottom:10px; font-size:1.2rem;"><i class="fa-solid fa-triangle-exclamation"></i> Warning</h3>
+      <p style="color:var(--text); font-size:0.95rem; margin-bottom:15px;">This message may sound confrontational.</p>
+      <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; margin-bottom:20px;">
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:5px;">Suggested alternative:</p>
+        <p id="suggested-alt-text" style="font-style:italic; font-weight:500;"></p>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button onclick="sendAnyway()" style="padding:8px 16px; background:transparent; border:1px solid var(--border); color:var(--text); border-radius:8px; cursor:pointer;">Send anyway</button>
+        <button onclick="useSuggestion()" style="padding:8px 16px; background:var(--ig-gradient); border:none; color:#fff; border-radius:20px; cursor:pointer; font-weight:600; box-shadow:0 4px 15px rgba(220, 39, 67, 0.4);">Use suggestion</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR (ANALYTICS & INFO) -->
+  <div class="info-sidebar" id="info-sidebar" style="display:none; width:340px; min-width:340px; border-left:1px solid var(--border); background:var(--bg); flex-direction:column; overflow-y:auto;">
+    <div style="padding:20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+      <h3 style="font-size:1.1rem; font-weight:700;">Details</h3>
+      <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:1.2rem;" onclick="toggleInfoSidebar()"></i>
+    </div>
+
+    <!-- Mute Messages Toggle -->
+    <div style="padding:15px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <i class="fa-regular fa-bell" style="font-size:1.2rem;"></i>
+        <span style="font-size:0.95rem; font-weight:500;">Mute messages</span>
+      </div>
+      <div style="width:36px; height:20px; background:var(--surface); border-radius:10px; border:1px solid var(--border); position:relative;">
+        <div style="width:16px; height:16px; background:var(--muted); border-radius:50%; position:absolute; left:1px; top:1px;"></div>
+      </div>
+    </div>
+    
+    <div style="padding:20px; border-bottom:1px solid var(--border);">
+      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:15px; color:var(--text);">Members</h4>
+      <div style="display:flex; align-items:center; gap:15px;">
+        <div id="info-avatar" style="width:56px; height:56px; border-radius:50%; background:var(--surface); color:var(--text); display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:600; overflow:hidden; padding:0;">
+          <img src="https://picsum.photos/seed/User/150/150" style="width:100%; height:100%; object-fit:cover;">
+        </div>
+        <div style="flex:1;">
+          <h3 id="info-name" style="font-size:1rem; font-weight:600; margin-bottom:2px;">User</h3>
+          <p id="info-bio" style="color:var(--muted); font-size:0.85rem;">Bio here.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sentiment Tracking Section -->
+    <div style="padding:20px; border-bottom:1px solid var(--border);">
+      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:15px; color:var(--text);">Sentiment Tracking</h4>
+      
+      <div style="margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.9rem;">
+          <span style="color:var(--muted);">Total Messages</span>
+          <span id="stat-total" style="font-weight:700;">0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.9rem;">
+          <span style="color:#2ecc71;">Positive</span>
+          <span id="stat-pos" style="font-weight:700;">0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.9rem;">
+          <span style="color:#e74c3c;">Negative</span>
+          <span id="stat-neg" style="font-weight:700;">0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.9rem;">
+          <span style="color:var(--muted);">Neutral</span>
+          <span id="stat-neu" style="font-weight:700;">0</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <h5 style="font-size:0.85rem; color:var(--text); margin-bottom:10px; font-weight:600;">Emotion Breakdown</h5>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.85rem;">
+          <span style="color:var(--muted);">😊 Happy</span><span id="stat-happy" style="font-weight:600;">0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.85rem;">
+          <span style="color:var(--muted);">🤩 Excited</span><span id="stat-excited" style="font-weight:600;">0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.85rem;">
+          <span style="color:var(--muted);">😢 Sad</span><span id="stat-sad" style="font-weight:600;">0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.85rem;">
+          <span style="color:var(--muted);">😠 Angry</span><span id="stat-angry" style="font-weight:600;">0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+          <span style="color:var(--muted);">😤 Frustrated</span><span id="stat-frustrated" style="font-weight:600;">0</span>
+        </div>
+      </div>
+      
+      <div>
+        <h5 style="font-size:0.85rem; color:var(--text); margin-bottom:5px; font-weight:700;">Overall Mood</h5>
+        <div id="stat-mood" style="font-size:1.1rem; font-weight:700;">Neutral 😐</div>
+      </div>
+    </div>
+
+    <!-- Upcoming Reminders -->
+    <div style="padding:20px; border-bottom:1px solid var(--border);">
+      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:15px; color:var(--text);">Upcoming Reminders</h4>
+      <div id="chat-info-reminders" style="display:flex; flex-direction:column; gap:10px;">
+        <p style="color:var(--muted); font-size:0.85rem;">No upcoming reminders.</p>
+      </div>
+    </div>
+
+    <!-- Actions Section -->
+    <div style="padding:10px 0;">
+      <div style="padding:12px 20px; font-size:0.95rem; cursor:pointer; color:var(--text); transition:background 0.2s;" onmouseover="this.style.background='var(--hover-bg)'" onmouseout="this.style.background='transparent'">Nicknames</div>
+      <div style="padding:12px 20px; font-size:0.95rem; cursor:pointer; color:var(--text); transition:background 0.2s;" onmouseover="this.style.background='var(--hover-bg)'" onmouseout="this.style.background='transparent'">Block</div>
+      <div style="padding:12px 20px; font-size:0.95rem; cursor:pointer; color:#e74c3c; transition:background 0.2s;" onmouseover="this.style.background='var(--hover-bg)'" onmouseout="this.style.background='transparent'">Report</div>
+      <div style="padding:12px 20px; font-size:0.95rem; cursor:pointer; color:#e74c3c; transition:background 0.2s;" onmouseover="this.style.background='var(--hover-bg)'" onmouseout="this.style.background='transparent'">Delete chat</div>
+    </div>
+  </div>
+  <!-- SCHEDULE PAGE (Hidden initially) -->
+  <div class="schedule-page" id="schedule-page" style="display:none; flex:1; flex-direction:column; background:var(--bg); overflow-y:auto; padding:40px;">
+    
+    <!-- Premium Banner -->
+    <div style="margin-bottom:40px; padding:45px 50px; border-radius:30px; background: linear-gradient(-45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); background-size: 300% 300%; animation: igGradient 8s ease infinite; color:white; box-shadow: 0 20px 50px rgba(220, 39, 67, 0.4); position:relative; overflow:hidden; flex-shrink:0;">
+      <i class="fa-regular fa-calendar-check" style="position:absolute; right:10px; bottom:-30px; font-size:14rem; opacity:0.15; animation: floatIcon 6s ease-in-out infinite;"></i>
+      <div style="position:relative; z-index:2;">
+        <span style="display:inline-block; padding:6px 12px; background:rgba(255,255,255,0.2); backdrop-filter:blur(5px); border-radius:20px; font-size:0.8rem; font-weight:700; margin-bottom:15px; letter-spacing:1px; text-transform:uppercase;">AI Powered</span>
+        <h2 style="font-size:2.8rem; font-weight:800; margin-bottom:10px; letter-spacing:-1px; text-shadow: 0 4px 10px rgba(0,0,0,0.2);">Your Real-Time Schedule</h2>
+        <p style="opacity:0.95; font-size:1.15rem; max-width:600px; line-height:1.5;">All your plans, automatically extracted from your conversations. Never miss a meetup again.</p>
+      </div>
+    </div>
+
+    <!-- Grid Layout for Reminders -->
+    <div id="schedule-list" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:20px; align-content:start;">
+      <div style="padding:40px; color:var(--muted); text-align:center; grid-column: 1 / -1; border-radius:16px; border:2px dashed var(--border);">
+        <i class="fa-solid fa-calendar-xmark" style="font-size:3rem; margin-bottom:15px; opacity:0.4;"></i>
+        <p style="font-size:1.1rem;">No schedules yet.<br>Reminders will be automatically created when you discuss time and places!</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+  <!-- Enhancement A: Emotion Timeline Modal -->
+  <div id="timeline-modal" style="display:none; position:fixed; top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:var(--surface); padding:20px; border-radius:12px; max-width:400px; width:90%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+      <h3 style="color:var(--text); margin-bottom:10px; font-size:1.2rem; position:relative;">
+        📈 Emotion Timeline
+        <i class="fa-solid fa-xmark" style="position:absolute; right:0; top:50%; transform:translateY(-50%); cursor:pointer; color:var(--muted);" onclick="document.getElementById('timeline-modal').style.display='none'"></i>
+      </h3>
+      <p style="color:var(--muted); font-size:0.95rem; margin-bottom:15px;">How emotions changed throughout this conversation:</p>
+      
+      <div style="display:flex; background:rgba(255,255,255,0.05); padding:4px; border-radius:8px; margin-bottom:15px;">
+        <div id="btn-today" onclick="renderTimeline('today')" style="flex:1; padding:6px; text-align:center; cursor:pointer; border-radius:6px; background:var(--primary); color:white; font-weight:bold; font-size:0.85em;">Today</div>
+        <div id="btn-all" onclick="renderTimeline('all')" style="flex:1; padding:6px; text-align:center; cursor:pointer; border-radius:6px; color:var(--muted); font-weight:bold; font-size:0.85em;">All Time</div>
+      </div>
+
+      <div id="timeline-list" style="max-height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; text-align:left; margin-bottom:20px;">
+        <!-- Timeline items injected here -->
+      </div>
+      <button onclick="document.getElementById('timeline-modal').style.display='none'" style="width:100%; padding:8px 16px; background:transparent; border:1px solid var(--border); color:var(--text); border-radius:8px; cursor:pointer;">Close</button>
+    </div>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  let myUsername = '';
+  let activeChatUser = null;
+  let allMessages = []; // Locally cache all my messages
+  let serverProfiles = {}; // Stores all profile data
+  let lastKnownOnlineUsers = []; // Stores online users
+
+  let dismissedAtMessageCount = -1;
+
+  function dismissTension() {
+    document.getElementById('tension-alert').style.display = 'none';
+    dismissedAtMessageCount = allMessages.length;
+  }
+
+  // ── LOGIN & PROFILE ──
+  function login() {
+    const email = document.getElementById('email-input').value.trim();
+    const pw = document.getElementById('pw-input').value.trim();
+    if (!email || !pw) { alert('Please enter both email and password!'); return; }
+    
+    // Use the part before @ as the username for simplicity
+    myUsername = email.includes('@') ? email.split('@')[0] : email;
+    window.myEmail = email.includes('@') ? email : email + '@gmail.com';
+    
+    // Save to LocalStorage so refresh doesn't log out
+    localStorage.setItem('myUsername', myUsername);
+    localStorage.setItem('myEmail', window.myEmail);
+    
+    socket.emit('join', myUsername);
+    
+    document.getElementById('join-screen').style.display = 'none';
+    document.getElementById('app-layout').style.display = 'flex';
+    document.getElementById('my-profile-name').innerHTML = myUsername + ' <i class="fa-solid fa-chevron-down" style="font-size:0.8rem; margin-left:4px;"></i>';
+  }
+  document.getElementById('pw-input').addEventListener('keydown', e => { if(e.key==='Enter') login(); });
+
+  // Auto-login if previously logged in
+  function checkLogin() {
+    try {
+      const savedUser = localStorage.getItem('myUsername');
+      if (savedUser && savedUser !== 'null' && savedUser !== 'undefined') {
+        myUsername = savedUser;
+        window.myEmail = localStorage.getItem('myEmail') || (savedUser + '@gmail.com');
+        socket.emit('join', myUsername);
+        document.getElementById('join-screen').style.display = 'none';
+        document.getElementById('app-layout').style.display = 'flex';
+        
+        const profile = serverProfiles[myUsername] || {};
+        const displayName = profile.fullName || myUsername || '?';
+        document.getElementById('my-profile-name').innerHTML = displayName + ' <i class="fa-solid fa-chevron-down" style="font-size:0.8rem; margin-left:4px;"></i>';
+        
+        const savedChatUser = localStorage.getItem('activeChatUser');
+        if (savedChatUser && savedChatUser !== 'null' && savedChatUser !== 'undefined') {
+          openChat(savedChatUser);
+        }
+      }
+    } catch (e) {
+      console.error("Auto-login failed:", e);
+    }
+  }
+  checkLogin();
+
+  // If socket disconnects and reconnects (e.g. server restart), we must rejoin
+  socket.on('connect', () => {
+    if (myUsername) {
+      socket.emit('join', myUsername);
+    }
+  });
+
+  function openProfile(username, email) {
+    const profile = serverProfiles[username] || {};
+    const displayName = profile.fullName || username;
+    const bio = profile.bio || '';
+    
+    document.getElementById('profile-modal').style.display = 'flex';
+    document.getElementById('profile-username-large').textContent = displayName;
+    document.getElementById('profile-email-large').textContent = email || (username + '@gmail.com');
+    document.getElementById('profile-avatar-large').textContent = displayName[0].toUpperCase();
+    document.getElementById('profile-bio-large').textContent = bio;
+    
+    document.getElementById('profile-edit-form').style.display = 'none';
+    
+    if (username === myUsername) {
+      document.getElementById('edit-profile-btn').style.display = 'block';
+      document.getElementById('edit-fullname').value = displayName;
+      document.getElementById('edit-bio').value = bio;
+    } else {
+      document.getElementById('edit-profile-btn').style.display = 'none';
+    }
+  }
+
+  function toggleEditProfile() {
+    const form = document.getElementById('profile-edit-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function saveProfile() {
+    const fullName = document.getElementById('edit-fullname').value.trim();
+    const bio = document.getElementById('edit-bio').value.trim();
+    socket.emit('update_profile', { fullName, bio });
+    document.getElementById('profile-username-large').textContent = fullName;
+    document.getElementById('profile-bio-large').textContent = bio;
+    document.getElementById('profile-edit-form').style.display = 'none';
+  }
+
+  function closeProfile() {
+    document.getElementById('profile-modal').style.display = 'none';
+  }
+
+  function logout() {
+    localStorage.removeItem('myUsername');
+    localStorage.removeItem('myEmail');
+    localStorage.removeItem('activeChatUser');
+    location.reload();
+  }
+
+  // ── INIT & USERS ──
+  socket.on('init', ({ messages, users, profiles, reminders, myUsername: serverName }) => {
+    myUsername = serverName;
+    allMessages = messages;
+    serverProfiles = profiles || {};
+    lastKnownOnlineUsers = users;
+    allReminders = reminders || [];
+    renderSchedulePage();
+    
+    // Update local display
+    const myProfile = serverProfiles[myUsername] || {};
+    const displayName = myProfile.fullName || myUsername;
+    document.getElementById('my-profile-name').innerHTML = displayName + ' <i class="fa-solid fa-chevron-down" style="font-size:0.8rem; margin-left:4px;"></i>';
+    
+    renderUsers(lastKnownOnlineUsers);
+    if (activeChatUser) renderMessages();
+    socket.emit('mark_delivered');
+  });
+
+  socket.on('users_updated', ({ users, profiles }) => {
+    if (profiles) serverProfiles = profiles;
+    lastKnownOnlineUsers = users;
+    
+    // Update my profile name instantly if changed
+    const myProfile = serverProfiles[myUsername] || {};
+    const displayName = myProfile.fullName || myUsername;
+    document.getElementById('my-profile-name').innerHTML = displayName + ' <i class="fa-solid fa-chevron-down" style="font-size:0.8rem; margin-left:4px;"></i>';
+    
+    if (activeChatUser && serverProfiles[activeChatUser]) {
+       document.getElementById('active-name').textContent = serverProfiles[activeChatUser].fullName || activeChatUser;
+    }
+    
+    renderUsers(lastKnownOnlineUsers);
+  });
+
+  function renderUsers(onlineUsers) {
+    const list = document.getElementById('users-list');
+    
+    // Combine online users with past chatted users
+    const allUsersSet = new Set(onlineUsers);
+    allMessages.forEach(m => {
+      if (m.sender !== myUsername) allUsersSet.add(m.sender);
+      if (m.receiver !== myUsername) allUsersSet.add(m.receiver);
+    });
+    if (activeChatUser) allUsersSet.add(activeChatUser);
+    allUsersSet.delete(myUsername); // Don't show ourselves in the list
+    
+    const combinedUsers = Array.from(allUsersSet);
+    
+    list.innerHTML = combinedUsers.map(u => {
+      // Check if this user has unread messages sent to us
+      const unreadCount = allMessages.filter(m => m.sender === u && m.receiver === myUsername && m.status !== 'seen').length;
+      const fontWeight = unreadCount > 0 ? '700' : '400';
+      const unreadBadge = unreadCount > 0 ? `<div style="width:8px; height:8px; background:var(--accent); border-radius:50%; margin-left:auto;"></div>` : '';
+      
+      const profile = serverProfiles[u] || {};
+      const displayName = profile.fullName || u;
+      const isOnline = onlineUsers.includes(u);
+      
+      let statusText = isOnline ? 'Active now' : 'Offline';
+      if (unreadCount > 0) statusText = 'New message';
+      
+      const statusStyle = unreadCount > 0 ? 'color:var(--text); font-weight:500;' : (isOnline ? '' : 'color:var(--muted); opacity: 0.6;');
+      const avatarStyle = isOnline ? '' : 'opacity: 0.6; filter: grayscale(100%);';
+      
+      return `
+      <div class="contact-item ${u === activeChatUser ? 'active' : ''}" onclick="openChat('${u}')">
+        <div class="contact-avatar" style="${avatarStyle}; padding:0; overflow:hidden;" onclick="event.stopPropagation(); openProfile('${u}', '${u}@gmail.com')">
+          <img src="https://picsum.photos/seed/${u}/150/150" style="width:100%; height:100%; object-fit:cover;">
+        </div>
+        <div class="contact-info" style="display:flex; align-items:center;">
+          <div>
+            <div class="contact-name" style="font-weight:${fontWeight}">${displayName}</div>
+            <div class="contact-status" style="${statusStyle}">${statusText}</div>
+          </div>
+          ${unreadBadge}
+        </div>
+      </div>
+    `}).join('');
+    
+    if (combinedUsers.length === 0) {
+      list.innerHTML = `<div style="padding: 20px; color: var(--muted); text-align: center; font-size: 0.9rem;">No active chats. Search to start one.</div>`;
+    }
+  }
+
+  // ── OPEN CHAT ──
+  function openChat(username) {
+    activeChatUser = username;
+    localStorage.setItem('activeChatUser', username);
+    
+    const profile = serverProfiles[username] || {};
+    const displayName = profile.fullName || username || '?';
+    
+    document.getElementById('empty-chat-state').style.display = 'none';
+    document.getElementById('active-chat-state').style.display = 'flex';
+    document.getElementById('active-name').textContent = displayName;
+    document.getElementById('active-avatar').innerHTML = `<img src="https://picsum.photos/seed/${username}/150/150" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+    document.getElementById('active-avatar').style.padding = '0';
+    
+    // Check if user is offline to display in header
+    const isOnline = lastKnownOnlineUsers.includes(username);
+    document.getElementById('active-status-header').textContent = isOnline ? 'Active now' : 'Offline';
+    
+    renderUsers(lastKnownOnlineUsers);
+    renderMessages();
+    if (document.getElementById('info-sidebar').style.display === 'flex') {
+      renderAnalytics();
+    }
+    socket.emit('mark_seen', activeChatUser); // Mark seen when opening chat
+  }
+
+  // ── ANALYTICS SIDEBAR ──
+  function toggleInfoSidebar() {
+    const sidebar = document.getElementById('info-sidebar');
+    if (sidebar.style.display === 'none') {
+      sidebar.style.display = 'flex';
+      renderAnalytics();
+    } else {
+      sidebar.style.display = 'none';
+    }
+  }
+
+  function renderAnalytics() {
+    if (!activeChatUser) return;
+    const profile = serverProfiles[activeChatUser] || {};
+    const displayName = profile.fullName || activeChatUser;
+    
+    document.getElementById('info-avatar').innerHTML = `<img src="https://picsum.photos/seed/${activeChatUser}/150/150" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+    document.getElementById('info-avatar').style.padding = '0';
+    document.getElementById('info-name').textContent = displayName;
+    document.getElementById('info-bio').textContent = profile.bio || '';
+
+    // Filter messages for the active conversation
+    const theirMessages = allMessages.filter(m => 
+      (m.sender === myUsername && m.receiver === activeChatUser) ||
+      (m.sender === activeChatUser && m.receiver === myUsername)
+    );
+    
+    let pos = 0, neg = 0, neu = 0;
+    let counts = { happy: 0, excited: 0, sad: 0, angry: 0, frustrated: 0 };
+    theirMessages.forEach(m => {
+      const s = m.sentiment || { label: 'neutral', emotion: 'neutral' };
+      if (s.label === 'positive') pos++;
+      else if (s.label === 'negative') neg++;
+      else neu++;
+      
+      const eStr = s.emotion || 'neutral';
+      if (counts[eStr] !== undefined) counts[eStr]++;
+    });
+
+    document.getElementById('stat-total').textContent = theirMessages.length;
+    document.getElementById('stat-pos').textContent = pos;
+    document.getElementById('stat-neg').textContent = neg;
+    document.getElementById('stat-neu').textContent = neu;
+    
+    document.getElementById('stat-happy').textContent = counts.happy;
+    document.getElementById('stat-excited').textContent = counts.excited;
+    document.getElementById('stat-sad').textContent = counts.sad;
+    document.getElementById('stat-angry').textContent = counts.angry;
+    document.getElementById('stat-frustrated').textContent = counts.frustrated;
+
+    let mood = 'Neutral 😐';
+    if (pos > neg && pos > neu) mood = 'Positive 😊';
+    else if (neg > pos && neg > neu) mood = 'Negative 😠';
+    else if (pos > 0 && neg === 0) mood = 'Positive 😊'; // Lean positive
+    else if (neg > 0 && pos === 0) mood = 'Negative 😠'; // Lean negative
+    
+    document.getElementById('stat-mood').textContent = mood;
+
+    // Change Theme based on overall mood
+    const chatArea = document.getElementById('active-chat-state');
+    if (mood.includes('Angry') || mood.includes('Negative')) chatArea.style.background = 'linear-gradient(to top right, rgba(220, 39, 67, 0.15), var(--bg) 70%)';
+    else if (mood.includes('Positive')) chatArea.style.background = 'linear-gradient(to top right, rgba(16, 185, 129, 0.15), var(--bg) 70%)';
+    else chatArea.style.background = 'var(--bg)';
+
+    // Feature 2: Render chat specific reminders
+    const chatReminders = allReminders.filter(r => r.participants && r.participants.includes(activeChatUser));
+    const remContainer = document.getElementById('chat-info-reminders');
+    if (remContainer) {
+      if (chatReminders.length === 0) {
+        remContainer.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">No upcoming reminders.</p>';
+      } else {
+        remContainer.innerHTML = chatReminders.map(r => {
+          const displayPlace = (r.place === 'TBD' || !r.place) ? 'Location not specified' : r.place;
+          const placeIconColor = (r.place === 'TBD' || !r.place) ? 'opacity:0.5;' : 'color:var(--accent);';
+          return `
+          <div class="premium-card" style="padding:15px; border-radius:12px; cursor:pointer; position:relative; overflow:hidden; margin-bottom:8px;">
+            <div style="position:absolute; top:0; left:0; width:3px; height:100%; background: linear-gradient(180deg, #f09433, #dc2743, #bc1888);"></div>
+            <div style="font-weight:700; font-size:0.95rem; margin-bottom:10px; color:white; padding-left:5px;">${r.eventName}</div>
+            
+            <div style="display:flex; flex-direction:column; gap:6px; padding-left:5px;">
+              <div style="display:flex; align-items:center; gap:8px; color:var(--text); font-size:0.85rem;">
+                <div style="width:24px; height:24px; border-radius:6px; background:rgba(220,39,67,0.15); display:flex; align-items:center; justify-content:center; color:#dc2743; flex-shrink:0;">
+                  <i class="fa-regular fa-clock" style="font-size:0.75rem;"></i>
+                </div>
+                <span style="font-weight:600;">${r.time}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; color:var(--muted); font-size:0.85rem;">
+                <div style="width:24px; height:24px; border-radius:6px; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; ${placeIconColor} flex-shrink:0;">
+                  <i class="fa-solid fa-location-dot" style="font-size:0.75rem;"></i>
+                </div>
+                <span>${displayPlace}</span>
+              </div>
+            </div>
+          </div>
+          `;
+        }).join('');
+      }
+    }
+  }
+
+  // ── MESSAGES ──
+  socket.on('new_message', msg => {
+    // Only save if it belongs to us
+    if (msg.sender === myUsername || msg.receiver === myUsername) {
+      allMessages.push(msg);
+      if (activeChatUser && (msg.sender === activeChatUser || msg.receiver === activeChatUser)) {
+        appendMessage(msg);
+        if (msg.sender === activeChatUser) {
+          if (document.hasFocus()) {
+            socket.emit('mark_seen', activeChatUser);
+          }
+        }
+      }
+      renderUsers(lastKnownOnlineUsers); // bump unread
+      if (document.getElementById('info-sidebar').style.display === 'flex') renderAnalytics();
+    }
+  });
+
+  socket.on('receipts_updated', ({ messages }) => {
+    allMessages = messages.filter(m => m.sender === myUsername || m.receiver === myUsername);
+    if (activeChatUser) renderMessages();
+    renderUsers(lastKnownOnlineUsers); // re-render sidebar to clear badges
+  });
+
+  socket.on('message_reacted', ({ messageId, reaction }) => {
+    const msg = allMessages.find(m => m.id === messageId);
+    if (msg) msg.reaction = reaction;
+    if (activeChatUser) renderMessages();
+  });
+
+  // FEATURE 2: Handle new AI extracted reminders
+  socket.on('new_reminder', reminder => {
+    allReminders.push(reminder);
+    if (document.getElementById('schedule-page').style.display !== 'none') {
+      renderSchedulePage();
+    }
+    if (document.getElementById('info-sidebar').style.display === 'flex' && reminder.participants.includes(activeChatUser)) {
+      renderAnalytics();
+    }
+    if (activeChatUser) renderMessages();
+    // Show a small notification toast
+    alert(`✨ AI extracted a new event: ${reminder.eventName} at ${reminder.time}`);
+  });
+
+  function showChatPage() {
+    document.getElementById('nav-schedule').classList.remove('active');
+    document.getElementById('nav-chat').classList.add('active');
+    document.getElementById('schedule-page').style.display = 'none';
+    document.getElementById('main-sidebar').style.display = '';
+    document.getElementById('chat-area').style.display = 'flex';
+  }
+
+  function showSchedulePage() {
+    document.getElementById('nav-chat').classList.remove('active');
+    document.getElementById('nav-schedule').classList.add('active');
+    document.getElementById('main-sidebar').style.display = 'none';
+    document.getElementById('chat-area').style.display = 'none';
+    document.getElementById('schedule-page').style.display = 'flex';
+    renderSchedulePage();
+  }
+
+  function renderSchedulePage() {
+    const list = document.getElementById('schedule-list');
+    if (!list) return;
+    if (allReminders.length === 0) {
+      list.innerHTML = `
+        <div style="padding:40px; color:var(--muted); text-align:center; grid-column: 1 / -1; border-radius:16px; border:2px dashed var(--border);">
+          <i class="fa-solid fa-calendar-xmark" style="font-size:3rem; margin-bottom:15px; opacity:0.4;"></i>
+          <p style="font-size:1.1rem;">No schedules yet.<br>Reminders will be automatically created when you discuss time and places!</p>
+        </div>`;
+      return;
+    }
+    list.innerHTML = allReminders.map(r => {
+      // Find the other person in participants
+      const otherUsername = r.participants.find(p => p !== myUsername) || 'Someone';
+      const profile = serverProfiles[otherUsername] || {};
+      const otherDisplayName = profile.fullName || otherUsername;
+      
+      const displayPlace = (r.place === 'TBD' || !r.place) ? 'Location not specified' : r.place;
+      const placeIconColor = (r.place === 'TBD' || !r.place) ? 'opacity:0.5;' : 'color:var(--accent);';
+
+      return `
+        <div class="premium-card" style="padding:25px; border-radius:24px; cursor:pointer; position:relative; overflow:hidden;">
+          <div style="position:absolute; top:0; left:0; width:100%; height:4px; background: linear-gradient(90deg, #f09433, #dc2743, #bc1888);"></div>
+          
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;">
+            <span class="upcoming-badge">UPCOMING</span>
+            <i class="fa-solid fa-bolt" style="color:#f09433; opacity:0.8;"></i>
+          </div>
+
+          <h3 style="font-size:1.4rem; font-weight:800; margin-bottom:20px; color:white; line-height:1.2;">${r.eventName}</h3>
+          
+          <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:25px;">
+            <div style="display:flex; align-items:center; gap:15px; color:var(--text); font-size:1rem;">
+              <div style="width:36px; height:36px; border-radius:12px; background:rgba(220,39,67,0.15); display:flex; align-items:center; justify-content:center; color:#dc2743; flex-shrink:0;">
+                <i class="fa-regular fa-clock" style="font-size:1.1rem;"></i>
+              </div>
+              <span style="font-weight:600;">${r.time}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:15px; color:var(--muted); font-size:1rem;">
+              <div style="width:36px; height:36px; border-radius:12px; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; ${placeIconColor} flex-shrink:0;">
+                <i class="fa-solid fa-location-dot" style="font-size:1.1rem;"></i>
+              </div>
+              <span>${displayPlace}</span>
+            </div>
+          </div>
+          
+          <div style="padding-top:20px; border-top:1px solid rgba(255,255,255,0.05); display:flex; align-items:center; gap:12px;">
+            <img src="https://picsum.photos/seed/${otherUsername}/150/150" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid #dc2743;">
+            <div style="display:flex; flex-direction:column;">
+              <span style="color:var(--muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px;">Meeting with</span>
+              <span style="color:white; font-size:0.95rem; font-weight:700;">${otherDisplayName}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderMessages() {
+    const container = document.getElementById('chat-messages');
+    container.innerHTML = '';
+    const filtered = allMessages.filter(m => 
+      (m.sender === myUsername && m.receiver === activeChatUser) ||
+      (m.sender === activeChatUser && m.receiver === myUsername)
+    );
+
+    // Enhancement B: Conflict Prevention Alert
+    let consecutiveNegative = 0;
+    const lastFew = filtered.slice(-4);
+    lastFew.forEach(msg => {
+       if (msg.sentiment && (msg.sentiment.emotion === 'angry' || msg.sentiment.emotion === 'frustrated' || msg.sentiment.emotion === 'sad')) {
+         consecutiveNegative++;
+       }
+    });
+
+    const tensionAlert = document.getElementById('tension-alert');
+    if (tensionAlert) {
+      if (consecutiveNegative >= 3 && allMessages.length > dismissedAtMessageCount) {
+        tensionAlert.style.display = 'block';
+      } else {
+        tensionAlert.style.display = 'none';
+      }
+    }
+
+    filtered.forEach(m => appendMessage(m, container));
+  }
+
+  function appendMessage(msg, container = document.getElementById('chat-messages')) {
+    const isMe = msg.sender === myUsername;
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-wrap ' + (isMe ? 'me' : 'other');
+    
+    // Optional UI enhancement: Group messages from the same person together
+    const lastMsg = container.lastElementChild;
+    const isSameSenderAsLast = lastMsg && lastMsg.classList.contains(isMe ? 'me' : 'other');
+    if (isSameSenderAsLast) {
+      wrap.style.marginTop = '-4px';
+    } else {
+      wrap.style.marginTop = '12px';
+    }
+    
+    const avatarHTML = (!isMe && !isSameSenderAsLast) ? `<div class="msg-avatar" style="padding:0; overflow:hidden;"><img src="https://picsum.photos/seed/${msg.sender}/150/150" style="width:100%; height:100%; object-fit:cover;"></div>` : (!isMe ? `<div class="msg-avatar" style="visibility:hidden;"></div>` : '');
+    
+    const hasReminder = allReminders.some(r => r.messageId === msg.id);
+    const reminderHtml = hasReminder ? `<span style="color:var(--primary); font-weight:600; margin-left:8px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; font-size:0.75rem; background:rgba(0,149,246,0.1); padding:2px 6px; border-radius:4px;" onclick="showSchedulePage()"><i class="fa-regular fa-calendar-check"></i> Reminder Extracted</span>` : '';
+
+    wrap.innerHTML = `
+      ${avatarHTML}
+      <div class="msg-content-col" style="position:relative;">
+        <div class="msg-bubble" style="cursor:pointer;" ondblclick="reactToMessage('${msg.id}')">
+          ${msg.image ? `<img src="${msg.image}" style="max-width:220px; border-radius:12px; margin-bottom:${msg.text ? '8px' : '0'}; display:block;" />` : ''}
+          ${msg.text ? esc(msg.text) : ''}
+        </div>
+        ${msg.reaction ? `<div class="reaction-badge" style="position:absolute; bottom:-8px; ${isMe ? 'left:-10px' : 'right:-10px'}; background:var(--surface); border:1px solid var(--border); border-radius:50%; padding:3px 6px; font-size:14px; z-index:2; box-shadow:0 2px 5px rgba(0,0,0,0.2);">${msg.reaction}</div>` : ''}
+        <div class="msg-meta" style="display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin-top:4px;">
+          ${msg.sentiment && msg.sentiment.emotion ? `<span class="sentiment-tag ${msg.sentiment.label}">${msg.sentiment.emotion.charAt(0).toUpperCase() + msg.sentiment.emotion.slice(1)}</span>` : ''}
+          <span style="font-size:0.65rem; color:var(--muted);">${msg.timestamp}</span>
+          ${isMe ? `<span class="receipt-tag">${msg.status === 'seen' ? 'Seen' : (msg.status === 'delivered' ? 'Delivered' : 'Sent')}</span>` : ''}
+          ${reminderHtml}
+        </div>
+      </div>
+    `;
+    container.appendChild(wrap);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function esc(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // ── SENDING & INPUT ──
+  const chatInput = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-btn');
+  const micIcon = document.getElementById('mic-icon');
+  const imgIcon = document.getElementById('img-icon');
+
+  let pendingSendText = '';
+  let currentAiSuggestion = '';
+  let currentDraftSentiment = null;
+
+  function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text || !myUsername || !activeChatUser) return;
+    
+    // Quick local validation if we already verified this exact string while typing
+    if (currentDraftSentiment && currentDraftSentiment._text === text) {
+      processSendLogic(text, currentDraftSentiment);
+    } else {
+      // Fallback: Check sentiment synchronously only if pasted/fast-typed
+      socket.emit('request_sentiment', { text }, (s) => {
+        processSendLogic(text, s);
+      });
+    }
+  }
+
+  function processSendLogic(text, s) {
+    const isAggressive = (currentDraftSentiment && currentDraftSentiment.isAggressive) || (s && s.isAggressive);
+    
+    if (isAggressive) {
+        pendingSendText = text;
+        document.getElementById('aggressive-modal').style.display = 'flex';
+        
+        // Use cached pre-fetched suggestion if available for ZERO latency
+        if (cachedAiSuggestion.text === text && cachedAiSuggestion.suggestion) {
+          currentAiSuggestion = cachedAiSuggestion.suggestion;
+          document.getElementById('suggested-alt-text').textContent = `"${currentAiSuggestion}"`;
+        } else {
+          // Fallback if they clicked send before prefetch finished
+          document.getElementById('suggested-alt-text').innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generating AI suggestion...`;
+          socket.emit('generate_ai_suggestion', { text }, (response) => {
+            currentAiSuggestion = response.suggestion;
+            document.getElementById('suggested-alt-text').textContent = `"${currentAiSuggestion}"`;
+          });
+        }
+        return;
+    }
+    
+    executeSend(text);
+  }
+
+  function sendAnyway() {
+    document.getElementById('aggressive-modal').style.display = 'none';
+    executeSend(pendingSendText);
+  }
+
+  function useSuggestion() {
+    document.getElementById('aggressive-modal').style.display = 'none';
+    executeSend(currentAiSuggestion || pendingSendText);
+  }
+
+  function executeSend(text) {
+    socket.emit('send_message', { text, receiver: activeChatUser });
+    chatInput.value = '';
+    
+    document.getElementById('draft-sentiment').textContent = '';
+    document.getElementById('typing-indicator').innerHTML = '';
+    sendBtn.style.display = 'none';
+    micIcon.style.display = 'block';
+    imgIcon.style.display = 'block';
+    socket.emit('typing_sentiment', { text: '' });
+    currentDraftSentiment = null;
+  }
+
+  function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file || !myUsername || !activeChatUser) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      socket.emit('send_message', { text: '', image: e.target.result, receiver: activeChatUser });
+    };
+    reader.readAsDataURL(file);
+    event.target.value = ''; // clear input
+  }
+
+  function reactToMessage(messageId) {
+    socket.emit('react_message', { messageId, reaction: '❤️' });
+  }
+
+  chatInput.addEventListener('keydown', e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} });
+  
+  chatInput.addEventListener('input', () => {
+    const text = chatInput.value;
+    if (text.trim().length > 0) {
+      sendBtn.style.display = 'block';
+      micIcon.style.display = 'none';
+      imgIcon.style.display = 'none';
+    } else {
+      sendBtn.style.display = 'none';
+      micIcon.style.display = 'block';
+      imgIcon.style.display = 'block';
+    }
+    
+    // Live UI indication for typing
+    socket.emit('typing_status', { isTyping: text.length > 0, receiver: activeChatUser });
+    fetchDraftSentiment(text);
+  });
+
+  document.getElementById('chat-messages').addEventListener('click', () => socket.emit('mark_seen', activeChatUser));
+  chatInput.addEventListener('focus', () => socket.emit('mark_seen', activeChatUser));
+  window.addEventListener('focus', () => {
+    if (activeChatUser) socket.emit('mark_seen', activeChatUser);
+  });
+
+  let currentTimelineFilter = 'today';
+  
+  window.renderTimeline = function(filter) {
+    currentTimelineFilter = filter;
+    
+    // Update toggle buttons UI
+    document.getElementById('btn-today').style.background = filter === 'today' ? 'var(--primary)' : 'transparent';
+    document.getElementById('btn-today').style.color = filter === 'today' ? 'white' : 'var(--muted)';
+    document.getElementById('btn-all').style.background = filter === 'all' ? 'var(--primary)' : 'transparent';
+    document.getElementById('btn-all').style.color = filter === 'all' ? 'white' : 'var(--muted)';
+
+    const todayDateStr = new Date().toDateString();
+    let chatHistory = allMessages.filter(
+      m => (m.sender === myUsername && m.receiver === activeChatUser) ||
+           (m.sender === activeChatUser && m.receiver === myUsername)
+    );
+    
+    if (filter === 'today') {
+      chatHistory = chatHistory.filter(m => {
+        const msgTime = parseInt(m.id.toString().substring(0, 13));
+        return new Date(msgTime).toDateString() === todayDateStr;
+      });
+    }
+
+    const timelineList = document.getElementById('timeline-list');
+    timelineList.innerHTML = '';
+
+    if (chatHistory.length === 0) {
+      timelineList.innerHTML = '<p style="color:var(--muted); text-align:center;">No emotions recorded.</p>';
+    } else {
+      let pos = 0, neg = 0, neu = 0;
+      let counts = { happy: 0, excited: 0, sad: 0, angry: 0, frustrated: 0 };
+      let emotionScores = { happy: 2, excited: 3, sad: -2, angry: -3, frustrated: -2, neutral: 0 };
+      let totalScore = 0;
+      
+      const filtered = chatHistory.slice().reverse();
+      filtered.forEach(msg => {
+        const s = msg.sentiment || { label: 'neutral', score: 0, emotion: 'neutral' };
+        if (s.label === 'positive') pos++;
+        else if (s.label === 'negative') neg++;
+        else neu++;
+        
+        const eStr = s.emotion || 'neutral';
+        if (counts[eStr] !== undefined) counts[eStr]++;
+        totalScore += (emotionScores[eStr] || 0);
+      });
+      
+      document.getElementById('stat-total').textContent = filtered.length;
+      document.getElementById('stat-pos').textContent = pos;
+      document.getElementById('stat-neg').textContent = neg;
+      document.getElementById('stat-neu').textContent = neu;
+  
+      document.getElementById('stat-happy').textContent = counts.happy;
+      document.getElementById('stat-excited').textContent = counts.excited;
+      document.getElementById('stat-sad').textContent = counts.sad;
+      document.getElementById('stat-angry').textContent = counts.angry;
+      document.getElementById('stat-frustrated').textContent = counts.frustrated;
+
+      filtered.forEach(msg => {
+        const s = msg.sentiment || { emotion: 'neutral', label: 'neutral' };
+        const eStr = (s.emotion || 'neutral');
+        const emotionLabel = eStr.charAt(0).toUpperCase() + eStr.slice(1);
+        let eIcon = '😐';
+        if (eStr === 'happy') eIcon = '😊';
+        else if (eStr === 'excited') eIcon = '🤩';
+        else if (eStr === 'sad') eIcon = '😢';
+        else if (eStr === 'angry') eIcon = '😠';
+        else if (eStr === 'frustrated') eIcon = '😤';
+
+        const msgTime = new Date(parseInt(msg.id.toString().substring(0, 13)));
+        let displayTime = msg.timestamp;
+        if (filter === 'all') {
+          const isToday = msgTime.toDateString() === new Date().toDateString();
+          if (!isToday) {
+            displayTime = msgTime.toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }) + ', ' + displayTime;
+          }
+        }
+
+        let eBorder = 'var(--muted)';
+        if (eStr === 'angry') eBorder = '#ff4d4d';
+        else if (eStr === 'happy' || eStr === 'excited') eBorder = '#10b981';
+        else if (eStr === 'sad') eBorder = '#3b82f6';
+        else if (eStr === 'frustrated') eBorder = '#f59e0b';
+
+        timelineList.innerHTML += `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; border-left:4px solid ${eBorder};">
+            <span style="font-weight:bold; color:var(--muted); font-size:0.9em;">${displayTime}</span>
+            <span style="font-weight:bold; font-size:1.1em; color:var(--text);">${eIcon} ${emotionLabel}</span>
+          </div>
+        `;
+      });
+    }
+  }
+
+  // ── Enhancement A: Emotion Timeline ──
+  document.getElementById('btn-timeline').addEventListener('click', () => {
+    renderTimeline(currentTimelineFilter);
+    document.getElementById('timeline-modal').style.display = 'flex';
+  });
+
+  let prefetchTimer;
+  let cachedAiSuggestion = { text: '', suggestion: null };
+  let aiDebounceTimer;
+
+  // ── SENTIMENT & TYPING ──
+  function fetchDraftSentiment(text) {
+    if (text.length === 0) {
+      document.getElementById('draft-sentiment').textContent = '';
+      currentDraftSentiment = null;
+      document.getElementById('active-chat-state').style.background = 'var(--bg)';
+      return;
+    }
+    
+    // 1. Instant Local Dictionary Evaluation (0 ms latency)
+    socket.emit('request_sentiment', { text }, (s) => {
+      s._text = text; // Cache the exact string verified
+      applySentimentToUI(s, text, false);
+      
+      // 2. Deep AI NLP Evaluation (Debounced background override)
+      clearTimeout(aiDebounceTimer);
+      aiDebounceTimer = setTimeout(() => {
+        document.getElementById('draft-sentiment').innerHTML += ` <span style="font-size:0.8em; opacity:0.7"><i class="fa-solid fa-spinner fa-spin"></i> AI...</span>`;
+        socket.emit('request_ai_sentiment', { text }, (aiData) => {
+          if (chatInput.value.trim() === text) { // Only apply if they haven't typed more
+            aiData._text = text;
+            applySentimentToUI(aiData, text, true);
+          }
+        });
+      }, 700);
+    });
+  }
+
+
+
+  function applySentimentToUI(s, text, isAiRefined) {
+    currentDraftSentiment = s;
+    socket.emit('typing_sentiment', { sentiment: s, isTyping: true, receiver: activeChatUser });
+
+      // Speculative AI Pre-fetching (Hides network latency!)
+      if (s.isAggressive && text !== cachedAiSuggestion.text) {
+        clearTimeout(prefetchTimer);
+        prefetchTimer = setTimeout(() => {
+          socket.emit('generate_ai_suggestion', { text }, (response) => {
+             cachedAiSuggestion = { text, suggestion: response.suggestion };
+          });
+        }, 150); // 150ms after they stop typing the aggressive word, lightning fast prefetch
+      }
+
+      const emotionLabel = s.emotion.charAt(0).toUpperCase() + s.emotion.slice(1);
+      
+      let icon = '😐';
+      if (s.emotion === 'happy') icon = '😊';
+      else if (s.emotion === 'excited') icon = '🤩';
+      else if (s.emotion === 'sad') icon = '😢';
+      else if (s.emotion === 'angry') icon = '😠';
+      else if (s.emotion === 'frustrated') icon = '😤';
+
+      document.getElementById('draft-sentiment').innerHTML = `Your message feels: <strong style="color:var(--text);">${emotionLabel} ${icon}</strong>`;
+      
+      // Dynamic chat background based on YOUR current typing emotion
+      const chatArea = document.getElementById('active-chat-state');
+      if (s.emotion === 'angry' || s.emotion === 'frustrated') chatArea.style.background = 'radial-gradient(circle at bottom right, rgba(239, 68, 68, 0.25) 0%, var(--bg) 60%)';
+      else if (s.emotion === 'sad') chatArea.style.background = 'radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.25) 0%, var(--bg) 60%)';
+      else if (s.emotion === 'happy' || s.emotion === 'excited') chatArea.style.background = 'radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.25) 0%, var(--bg) 60%)';
+      else chatArea.style.background = 'var(--bg)';
+  }
+
+  socket.on('typing_status', ({ username, isTyping }) => {
+    if (username !== activeChatUser) return;
+    const el = document.getElementById('typing-indicator');
+    if (!isTyping) { el.innerHTML = ''; return; }
+    
+    // Default bouncy dots without emotion yet
+    el.innerHTML = `
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; gap:4px; padding:6px 10px; background:var(--surface); border-radius:18px; align-items:center; height:24px;">
+          <span class="typing-dot" style="animation:bounce 1.4s infinite ease-in-out both; animation-delay:-0.32s; width:6px; height:6px; background:var(--muted); border-radius:50%;"></span>
+          <span class="typing-dot" style="animation:bounce 1.4s infinite ease-in-out both; animation-delay:-0.16s; width:6px; height:6px; background:var(--muted); border-radius:50%;"></span>
+          <span class="typing-dot" style="animation:bounce 1.4s infinite ease-in-out both; width:6px; height:6px; background:var(--muted); border-radius:50%;"></span>
+        </div>
+      </div>`;
+  });
+
+  socket.on('live_sentiment', ({ username, sentiment, isTyping }) => {
+    if (username !== activeChatUser) return; // Only show if they are our active chat
+    const el = document.getElementById('typing-indicator');
+    if (!isTyping) { el.innerHTML = ''; return; }
+    
+    let sentimentHtml = '';
+    if (sentiment && sentiment.emotion !== 'neutral') {
+      const label = sentiment.emotion.charAt(0).toUpperCase() + sentiment.emotion.slice(1);
+      let colorClass = sentiment.label; // positive, negative, neutral
+      sentimentHtml = `<span class="live-sentiment-pill ${colorClass}">${label}</span>`;
+    }
+    
+    el.innerHTML = `
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; gap:4px; padding:6px 10px; background:var(--surface); border-radius:18px; align-items:center; height:24px;">
+          <span class="typing-dot" style="animation:bounce 1.4s infinite ease-in-out both; animation-delay:-0.32s; width:6px; height:6px; background:var(--muted); border-radius:50%;"></span>
+          <span class="typing-dot" style="animation:bounce 1.4s infinite ease-in-out both; animation-delay:-0.16s; width:6px; height:6px; background:var(--muted); border-radius:50%;"></span>
+          <span class="typing-dot" style="animation:bounce 1.4s infinite ease-in-out both; width:6px; height:6px; background:var(--muted); border-radius:50%;"></span>
+        </div>
+        ${sentimentHtml}
+      </div>`;
+  });
+
+  // ── FEATURE 3: Live Voice-to-Text Dictation ──
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    let isRecording = false;
+
+    micIcon.addEventListener('click', () => {
+      if (isRecording) { recognition.stop(); return; }
+      recognition.start();
+    });
+
+    recognition.onstart = () => { isRecording = true; micIcon.style.color = '#ff3040'; };
+    recognition.onresult = (event) => {
+      let interim = '', final = '';
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) final += event.results[i][0].transcript;
+        else interim += event.results[i][0].transcript;
+      }
+      chatInput.value = final + interim;
+      chatInput.dispatchEvent(new Event('input'));
+      socket.emit('live_dictation', { text: final + interim, receiver: activeChatUser });
+    };
+    recognition.onend = () => { isRecording = false; micIcon.style.color = 'var(--text)'; };
+  }
+
+  socket.on('user_dictating', ({ username, text }) => {
+    if (username !== activeChatUser) return;
+    const el = document.getElementById('typing-indicator');
+    if (!text) { el.innerHTML = ''; return; }
+    el.innerHTML = `<span class="typing-text">🎙️ ${username} is speaking: <em>"${text}"</em></span>`;
+  });
+
+</script>
+</body>
+</html>

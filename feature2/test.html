@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Feature 2 Test — AI Event Extraction</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/style.css"/>
+  <style>
+    /* Premium Cards for Demo */
+    .premium-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      margin-bottom: 15px;
+    }
+    .upcoming-badge {
+      background: linear-gradient(45deg, #f09433, #dc2743);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<!-- JOIN -->
+<div id="join-screen">
+  <div class="join-box">
+    <h1>📅 <span>AI Schedule</span> Test</h1>
+    <p>Feature 2 — Real-Time AI Event Extraction<br/>Send messages like "let's meet tomorrow at 5pm".</p>
+    <input class="join-input" id="name-input" type="text" placeholder="Enter your name..." maxlength="20"/>
+    <button class="join-btn" onclick="joinChat()">Join →</button>
+  </div>
+</div>
+
+<header>
+  <div class="header-left">
+    <div class="back-btn"><i class="fa-solid fa-chevron-left"></i></div>
+    <div class="header-avatar"><i class="fa-solid fa-user"></i></div>
+    <div class="header-info">
+      <div class="logo">Vistagram</div>
+      <div class="online-badge">Feature 2 — Event AI</div>
+    </div>
+  </div>
+</header>
+
+<div style="display:flex; height: calc(100vh - 60px); width: 100%;">
+  
+  <!-- LEFT: CHAT AREA -->
+  <div style="flex:1; display:flex; flex-direction:column; border-right: 1px solid var(--border);">
+    <div id="chat-messages" style="flex:1; overflow-y:auto; padding:20px;"></div>
+    <div class="chat-input-wrap">
+      <div class="chat-input-container">
+        <textarea class="chat-input" id="chat-input" rows="1" placeholder="Type 'let's go to pavilion tomorrow at 3pm'..."></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: SCHEDULE AREA -->
+  <div style="width:350px; background:var(--bg); display:flex; flex-direction:column; padding:20px;">
+    <h3 style="margin-bottom: 20px; font-weight: 700;">Live Schedule</h3>
+    <div id="schedule-list" style="overflow-y:auto; flex:1;">
+        <p style="color:var(--muted); font-size:0.9rem;">No schedules extracted yet.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const socket = io();
+  let myUsername = '';
+  let activeChatUser = 'bot'; // For testing, simulate talking to a bot
+  let allReminders = [];
+  let allMessages = [];
+
+  function joinChat() {
+    const name = document.getElementById('name-input').value.trim();
+    if (!name) { alert('Please enter your name!'); return; }
+    myUsername = name;
+    socket.emit('join', name);
+    document.getElementById('join-screen').style.display = 'none';
+  }
+  
+  document.getElementById('name-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') joinChat();
+  });
+
+  document.getElementById('chat-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  // Init Data from Server
+  socket.on('init', ({ messages, reminders }) => {
+    allMessages = messages || [];
+    allReminders = reminders || [];
+    renderMessages();
+    renderSchedule();
+  });
+
+  function sendMessage() {
+    const text = document.getElementById('chat-input').value.trim();
+    if (!text || !myUsername) return;
+    
+    // In this test, we just send a message to a dummy receiver "everyone"
+    socket.emit('send_message', { text, receiver: 'everyone' });
+    document.getElementById('chat-input').value = '';
+  }
+
+  // Handle incoming messages
+  socket.on('new_message', msg => {
+    allMessages.push(msg);
+    renderMessages();
+  });
+
+  // FEATURE 2 FOCUS: Handle newly extracted reminders!
+  socket.on('new_reminder', reminder => {
+    allReminders.push(reminder);
+    renderSchedule();
+    renderMessages(); // Re-render chat to attach the badge to the message
+    alert(`✨ Feature 2 Success! AI Extracted: ${reminder.eventName} at ${reminder.time}`);
+  });
+
+  function renderMessages() {
+    const container = document.getElementById('chat-messages');
+    container.innerHTML = '';
+    
+    // Filter messages we sent in this test session
+    const testMessages = allMessages.filter(m => m.sender === myUsername && m.receiver === 'everyone');
+    
+    testMessages.forEach(msg => {
+      const isMe = true;
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-wrap me';
+      
+      const hasReminder = allReminders.some(r => r.messageId === msg.id);
+      const reminderHtml = hasReminder ? `<span style="color:var(--primary); font-weight:600; margin-left:8px; display:inline-flex; align-items:center; gap:4px; font-size:0.75rem; background:rgba(0,149,246,0.1); padding:2px 6px; border-radius:4px;"><i class="fa-regular fa-calendar-check"></i> Extracted!</span>` : '';
+
+      wrap.innerHTML = `
+        <div class="msg-content-col" style="position:relative;">
+          <div class="msg-bubble">${msg.text}</div>
+          <div class="msg-meta" style="display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin-top:4px;">
+            <span style="font-size:0.65rem; color:var(--muted);">${msg.timestamp}</span>
+            ${reminderHtml}
+          </div>
+        </div>
+      `;
+      container.appendChild(wrap);
+    });
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function renderSchedule() {
+    const list = document.getElementById('schedule-list');
+    
+    // Show only reminders generated in this test session
+    const testReminders = allReminders.filter(r => r.participants.includes(myUsername) && r.participants.includes('everyone'));
+    
+    if (testReminders.length === 0) {
+      list.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No schedules extracted yet.</p>`;
+      return;
+    }
+    
+    list.innerHTML = testReminders.map(r => {
+      return `
+        <div class="premium-card" style="padding:15px; border-radius:12px; position:relative; overflow:hidden;">
+          <div style="position:absolute; top:0; left:0; width:3px; height:100%; background: linear-gradient(180deg, #f09433, #dc2743, #bc1888);"></div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+            <span class="upcoming-badge">UPCOMING</span>
+          </div>
+          <div style="font-weight:700; font-size:1.1rem; margin-bottom:10px; color:white;">${r.eventName}</div>
+          
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px; color:var(--text); font-size:0.85rem;">
+              <i class="fa-regular fa-clock" style="color:#dc2743;"></i>
+              <span style="font-weight:600;">${r.time}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; color:var(--muted); font-size:0.85rem;">
+              <i class="fa-solid fa-location-dot" style="color:var(--accent);"></i>
+              <span>${r.place}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).reverse().join('');
+  }
+</script>
+</body>
+</html>
