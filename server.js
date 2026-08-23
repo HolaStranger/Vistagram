@@ -27,6 +27,7 @@ const io     = new Server(server);
 
 // Serve static assets (CSS)
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/feature2', express.static(path.join(__dirname, 'feature2')));
 
 // Serve combined UI
 app.get('/', (_req, res) =>
